@@ -968,6 +968,42 @@ def export_cicd_stats() -> None:
     print(f"Saved CI/CD stats to {get_mutants_dir() / 'mutmut-cicd-stats.json'}")
 
 
+@cli.command(name="export-results")
+@click.option("--output", default="-", help="File to write the JSON report to (default: stdout).")
+@click.option("--diffs/--no-diffs", default=False, help="Include the diff of every mutant.")
+def export_results(output: str, diffs: bool) -> None:
+    """Write every mutant's status, line and covering tests as JSON.
+
+    The fields are documented in the README, under "Export results as JSON".
+    """
+    load_stats()
+    mutants = []
+    for path in walk_mutatable_files():
+        if not (get_mutants_dir() / (str(path) + ".meta")).exists():
+            continue
+        m = SourceFileMutationData(path=path)
+        m.load()
+        for mutant_name, exit_code in sorted(m.exit_code_by_key.items()):
+            tests = state().tests_by_mangled_function_name.get(mangled_name_from_mutant_name(mutant_name), set())
+            span = m.source_span_by_key.get(mutant_name)
+            entry: dict[str, object] = {
+                "name": mutant_name,
+                "path": Path(path).as_posix(),
+                "line": span.start_line if span else None,
+                "status": status_by_exit_code[exit_code],
+                "covered_by": sorted(tests),
+                "duration_seconds": m.durations_by_key.get(mutant_name),
+            }
+            if diffs:
+                entry["diff"] = get_diff_for_mutant(mutant_name, path=m.path)
+            mutants.append(entry)
+    text = json.dumps({"schema_version": 1, "mutants": mutants}, indent=2)
+    if output == "-":
+        print(text)
+    else:
+        Path(output).write_text(text + "\n", encoding="utf-8")
+
+
 @cli.command()
 @click.option(
     "--input",

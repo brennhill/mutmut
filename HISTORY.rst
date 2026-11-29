@@ -4,6 +4,11 @@ Changelog
 Unreleased
 ~~~~~~~~~~
 
+* Add ``mutmut export-results``, which writes every mutant's status, line, covering tests and duration as JSON
+
+Unreleased
+~~~~~~~~~~
+
 * Add a ``pytest_add_cli_args_clean_run`` config for pytest arguments of the clean run alone. The stats run and the run of each mutant leave them out, so the clean run of a large suite can spread over pytest-xdist workers with ``["-n", "auto"]``
 
 * Add a ``pytest_add_cli_args_stats_run`` config for pytest arguments of the stats run alone. Under pytest-xdist each worker records which of its tests reach which function and returns them to mutmut, so the stats come out the same as a serial run's. Workers of both runs import the mutated code first, whatever ``sys.path`` pytest-xdist froze for them

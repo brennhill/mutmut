@@ -736,6 +736,32 @@ Use ``mutmut.is_mutmut_generated_name`` to skip them:
     ]
 
 
+Export results as JSON
+----------------------
+
+``mutmut export-results`` writes the results of the last ``mutmut run`` as JSON, to stdout or to the
+file given with ``--output``. ``--diffs`` adds each mutant's diff.
+
+.. code-block:: console
+
+    mutmut export-results --output results.json
+
+The report is an object with two keys:
+
+- ``schema_version``: ``1``. It goes up when a field is removed or changes meaning. New fields can be
+  added without a new version, so ignore keys you don't know.
+- ``mutants``: one object per mutant, sorted by file and name, with:
+
+  - ``name``: the mutant name, as used by ``mutmut show`` and ``mutmut apply``.
+  - ``path``: the source file, relative to the project root, with ``/`` separators.
+  - ``line``: the first line of the mutated code, or null if unknown.
+  - ``status``: the status ``mutmut results`` shows, for example ``killed``, ``survived``,
+    ``no tests``, ``timeout``, ``suspicious``, ``segfault``, ``skipped``, ``caught by type check``
+    or ``not checked``.
+  - ``covered_by``: the IDs of the tests that call the mutated function, sorted.
+  - ``duration_seconds``: how long testing the mutant took, or null if it was not tested.
+  - ``diff``: the mutant's diff. Only present with ``--diffs``.
+
 Mutation score badges
 ---------------------
 
